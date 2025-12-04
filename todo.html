@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Advanced To-Do App</title>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      transition: background 0.3s, color 0.3s;
+    }
+
+    body.light {
+      background: linear-gradient(135deg, #f0f4ff, #fdfbff);
+      color: #111;
+    }
+
+    body.dark {
+      background: radial-gradient(circle at top, #2b2b4b, #050509);
+      color: #f5f5f5;
+    }
+
+    .container {
+      width: 380px;
+      padding: 22px;
+      border-radius: 20px;
+      position: relative;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.35);
+      transition: background 0.3s, box-shadow 0.3s, border 0.3s;
+    }
+
+    body.light .container {
+      background: rgba(255, 255, 255, 0.85);
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.15);
+    }
+
+    body.dark .container {
+      background: rgba(15, 15, 30, 0.85);
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .logo {
+      font-size: 22px;
+      font-weight: 600;
+      letter-spacing: 0.5px;
+    }
+
+    .theme-toggle {
+      cursor: pointer;
+      padding: 6px 12px;
+      border-radius: 999px;
+      border: none;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+      transition: transform 0.15s, box-shadow 0.15s, background 0.2s;
+    }
+
+    body.light .theme-toggle {
+      background: #111;
+      color: #f5f5f5;
+      box-shadow: 0 0 8px rgba(0, 0, 0, 0.3);
+    }
+
+    body.dark .theme-toggle {
+      background: #f5f5f5;
+      color: #111;
+      box-shadow: 0 0 10px rgba(255, 255, 255, 0.25);
+    }
+
+    .theme-toggle:hover {
+      transform: translateY(-1px);
+    }
+
+    .input-box {
+      display: flex;
+      gap: 10px;
+      margin: 10px 0 8px;
+    }
+
+    .input-box input {
+      flex: 1;
+      padding: 9px 11px;
+      border-radius: 999px;
+      border: none;
+      outline: none;
+      font-size: 14px;
+      transition: background 0.2s, color 0.2s, box-shadow 0.2s;
+    }
+
+    body.light .input-box input {
+      background: rgba(0, 0, 0, 0.05);
+      color: #111;
+    }
+
+    body.dark .input-box input {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5f5f5;
+    }
+
+    .input-box input:focus {
+      box-shadow: 0 0 0 1px rgba(0, 230, 118, 0.7);
+    }
+
+    .input-box button {
+      padding: 9px 16px;
+      border-radius: 999px;
+      border: none;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 14px;
+      background: linear-gradient(135deg, #00e676, #00c853);
+      color: #000;
+      box-shadow: 0 12px 20px rgba(0, 230, 118, 0.35);
+      transition: transform 0.15s, box-shadow 0.15s, opacity 0.15s;
+    }
+
+    .input-box button:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 14px 25px rgba(0, 230, 118, 0.45);
+      opacity: 0.98;
+    }
+
+    .secondary-bar {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      align-items: center;
+      flex-wrap: wrap;
+    }
+
+    .filter-btn {
+      border-radius: 999px;
+      border: none;
+      padding: 5px 10px;
+      font-size: 11px;
+      cursor: pointer;
+      opacity: 0.7;
+      background: transparent;
+      transition: background 0.2s, opacity 0.2s, transform 0.1s;
+    }
+
+    body.light .filter-btn {
+      color: #111;
+    }
+
+    body.dark .filter-btn {
+      color: #f5f5f5;
+    }
+
+    .filter-btn.active {
+      opacity: 1;
+      background: rgba(0, 230, 118, 0.16);
+    }
+
+    .filter-btn:hover {
+      transform: translateY(-1px);
+    }
+
+    .search-input {
+      flex: 1;
+      padding: 6px 10px;
+      border-radius: 999px;
+      border: none;
+      outline: none;
+      font-size: 12px;
+    }
+
+    body.light .search-input {
+      background: rgba(0, 0, 0, 0.04);
+      color: #111;
+    }
+
+    body.dark .search-input {
+      background: rgba(255, 255, 255, 0.08);
+      color: #f5f5f5;
+    }
+
+    ul.task-list {
+      list-style: none;
+      max-height: 280px;
+      overflow-y: auto;
+      padding-right: 4px;
+      margin-top: 4px;
+    }
+
+    .task-list::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .task-list::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.25);
+      border-radius: 999px;
+    }
+
+    .task-item {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      cursor: grab;
+    }
+
+    .task-list li {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 8px 10px;
+      margin-bottom: 8px;
+      border-radius: 12px;
+      transition: transform 0.15s, background 0.2s, box-shadow 0.2s, opacity 0.15s;
+      user-select: none;
+    }
+
+    body.light .task-list li {
+      background: rgba(0, 0, 0, 0.03);
+    }
+
+    body.dark .task-list li {
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .task-list li:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    .task-list li.dragging {
+      opacity: 0.5;
+      transform: scale(0.99);
+      box-shadow: none;
+    }
+
+    .task-checkbox {
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+      accent-color: #00e676;
+    }
+
+    .task-text {
+      font-size: 14px;
+      word-break: break-word;
+    }
+
+    .completed .task-text {
+      text-decoration: line-through;
+      opacity: 0.55;
+    }
+
+    .delete-btn {
+      border: none;
+      border-radius: 999px;
+      padding: 4px 8px;
+      font-size: 11px;
+      cursor: pointer;
+      background: rgba(255, 23, 68, 0.88);
+      color: #fff;
+      transition: transform 0.1s, box-shadow 0.1s, opacity 0.1s;
+    }
+
+    .delete-btn:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 12px rgba(255, 23, 68, 0.5);
+      opacity: 0.95;
+    }
+
+    .empty-text {
+      font-size: 12px;
+      opacity: 0.7;
+      text-align: center;
+      margin-top: 30px;
+    }
+
+    .stats {
+      margin-top: 6px;
+      font-size: 11px;
+      opacity: 0.75;
+      display: flex;
+      justify-content: space-between;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="logo">To-Do</div>
+      <button id="themeToggle" class="theme-toggle">
+        <span id="themeLabel">Dark</span> <span id="themeIcon">🌙</span>
+      </button>
+    </div>
+
+    <div class="input-box">
+      <input type="text" id="taskInput" placeholder="Add a task..." />
+      <button id="addBtn">Add</button>
+    </div>
+
+    <div class="secondary-bar">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="active">Active</button>
+      <button class="filter-btn" data-filter="completed">Completed</button>
+      <input
+        type="text"
+        id="searchInput"
+        class="search-input"
+        placeholder="Search..."
+      />
+    </div>
+
+    <ul id="taskList" class="task-list"></ul>
+
+    <div id="emptyText" class="empty-text">No tasks yet. Add one above ✨</div>
+
+    <div class="stats">
+      <span id="totalCount">Total: 0</span>
+      <span id="completedCount">Completed: 0</span>
+    </div>
+  </div>
+
+  <script>
+    const taskInput = document.getElementById("taskInput");
+    const addBtn = document.getElementById("addBtn");
+    const taskList = document.getElementById("taskList");
+    const emptyText = document.getElementById("emptyText");
+    const totalCount = document.getElementById("totalCount");
+    const completedCount = document.getElementById("completedCount");
+    const filterButtons = document.querySelectorAll(".filter-btn");
+    const searchInput = document.getElementById("searchInput");
+    const themeToggle = document.getElementById("themeToggle");
+    const themeLabel = document.getElementById("themeLabel");
+    const themeIcon = document.getElementById("themeIcon");
+
+    let currentFilter = "all";
+
+    /* ------------ THEME SETUP ------------ */
+    function applyTheme(theme) {
+      document.body.className = theme;
+      if (theme === "dark") {
+        themeLabel.textContent = "Light";
+        themeIcon.textContent = "☀️";
+      } else {
+        themeLabel.textContent = "Dark";
+        themeIcon.textContent = "🌙";
+      }
+      localStorage.setItem("theme", theme);
+    }
+
+    const savedTheme = localStorage.getItem("theme") || "dark";
+    applyTheme(savedTheme);
+
+    themeToggle.addEventListener("click", () => {
+      const newTheme = document.body.classList.contains("dark") ? "light" : "dark";
+      applyTheme(newTheme);
+    });
+
+    /* ------------ TASK HANDLING ------------ */
+    addBtn.addEventListener("click", addTaskFromInput);
+    taskInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") addTaskFromInput();
+    });
+
+    function addTaskFromInput() {
+      const text = taskInput.value.trim();
+      if (!text) return;
+      createTaskElement(text, false);
+      taskInput.value = "";
+      saveTasks();
+      refreshUI();
+    }
+
+    function createTaskElement(text, completed = false) {
+      const li = document.createElement("li");
+      li.draggable = true;
+      if (completed) li.classList.add("completed");
+
+      const label = document.createElement("label");
+      label.className = "task-item";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "task-checkbox";
+      checkbox.checked = completed;
+
+      const spanText = document.createElement("span");
+      spanText.className = "task-text";
+      spanText.textContent = text;
+
+      checkbox.addEventListener("change", () => {
+        li.classList.toggle("completed", checkbox.checked);
+        saveTasks();
+        refreshUI();
+      });
+
+      label.appendChild(checkbox);
+      label.appendChild(spanText);
+
+      const delBtn = document.createElement("button");
+      delBtn.className = "delete-btn";
+      delBtn.textContent = "Delete";
+      delBtn.addEventListener("click", () => {
+        li.remove();
+        saveTasks();
+        refreshUI();
+      });
+
+      li.appendChild(label);
+      li.appendChild(delBtn);
+
+      // Drag events
+      li.addEventListener("dragstart", () => {
+        li.classList.add("dragging");
+      });
+      li.addEventListener("dragend", () => {
+        li.classList.remove("dragging");
+        saveTasks();
+        refreshUI();
+      });
+
+      taskList.appendChild(li);
+    }
+
+    /* ------------ DRAG & DROP ------------ */
+    taskList.addEventListener("dragover", (e) => {
+      e.preventDefault();
+      const dragging = document.querySelector(".dragging");
+      if (!dragging) return;
+
+      const afterElement = getDragAfterElement(taskList, e.clientY);
+      if (afterElement == null) {
+        taskList.appendChild(dragging);
+      } else {
+        taskList.insertBefore(dragging, afterElement);
+      }
+    });
+
+    function getDragAfterElement(container, y) {
+      const items = [...container.querySelectorAll("li:not(.dragging)")];
+      return items.reduce(
+        (closest, child) => {
+          const box = child.getBoundingClientRect();
+          const offset = y - box.top - box.height / 2;
+
+          if (offset < 0 && offset > closest.offset) {
+            return { offset, element: child };
+          } else {
+            return closest;
+          }
+        },
+        { offset: Number.NEGATIVE_INFINITY, element: null }
+      ).element;
+    }
+
+    /* ------------ FILTERS & SEARCH ------------ */
+    filterButtons.forEach((btn) => {
+      btn.addEventListener("click", () => {
+        filterButtons.forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        currentFilter = btn.dataset.filter;
+        applyFilterAndSearch();
+      });
+    });
+
+    searchInput.addEventListener("input", () => {
+      applyFilterAndSearch();
+    });
+
+    function applyFilterAndSearch() {
+      const term = searchInput.value.toLowerCase();
+
+      document.querySelectorAll("#taskList li").forEach((li) => {
+        const text = li.querySelector(".task-text").textContent.toLowerCase();
+        const isCompleted = li.classList.contains("completed");
+
+        let visible = true;
+
+        if (currentFilter === "active" && isCompleted) visible = false;
+        if (currentFilter === "completed" && !isCompleted) visible = false;
+
+        if (!text.includes(term)) visible = false;
+
+        li.style.display = visible ? "flex" : "none";
+      });
+
+      refreshEmptyState();
+    }
+
+    /* ------------ LOCAL STORAGE ------------ */
+    function saveTasks() {
+      const data = [...document.querySelectorAll("#taskList li")].map((li) => {
+        const text = li.querySelector(".task-text").textContent;
+        const completed = li.querySelector(".task-checkbox").checked;
+        return { text, completed };
+      });
+      localStorage.setItem("tasks", JSON.stringify(data));
+    }
+
+    function loadTasks() {
+      const saved = JSON.parse(localStorage.getItem("tasks")) || [];
+      saved.forEach((t) => createTaskElement(t.text, t.completed));
+      refreshUI();
+    }
+
+    /* ------------ UI HELPERS ------------ */
+    function refreshEmptyState() {
+      const anyVisible = [...document.querySelectorAll("#taskList li")].some(
+        (li) => li.style.display !== "none"
+      );
+      const total = document.querySelectorAll("#taskList li").length;
+      emptyText.style.display = total === 0 || !anyVisible ? "block" : "none";
+    }
+
+    function refreshStats() {
+      const all = document.querySelectorAll("#taskList li").length;
+      const done = document.querySelectorAll("#taskList li.completed").length;
+      totalCount.textContent = `Total: ${all}`;
+      completedCount.textContent = `Completed: ${done}`;
+    }
+
+    function refreshUI() {
+      applyFilterAndSearch();
+      refreshStats();
+    }
+
+    /* ------------ INIT ------------ */
+    document.addEventListener("DOMContentLoaded", loadTasks);
+    loadTasks();
+  </script>
+</body>
+</html>
